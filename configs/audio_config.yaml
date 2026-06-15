@@ -1,0 +1,28 @@
+# =============================================================================
+# Audio Processing Configuration
+# =============================================================================
+# All audio parameters used across the pipeline.
+# Changing these requires reprocessing the dataset and retraining.
+
+audio:
+  sample_rate: 22050        # Standard TTS sample rate
+  num_channels: 1           # Mono audio
+  bit_depth: 16             # 16-bit PCM
+
+mel:
+  n_fft: 1024               # FFT window size
+  hop_length: 256           # ~11.6ms hop (22050/256)
+  win_length: 1024          # Window length = FFT size
+  n_mels: 80               # Number of mel filterbank channels
+  fmin: 0                   # Minimum frequency for mel filterbank
+  fmax: 8000               # Maximum frequency for mel filterbank
+  ref_level_db: 20          # Reference level for dB normalization
+  min_level_db: -100        # Floor for dB normalization
+
+preprocessing:
+  trim_silence: true
+  trim_top_db: 20           # Silence threshold in dB
+  normalize_volume: true
+  target_peak_db: -3.0      # Target peak after normalization
+  min_utterance_length: 1.0 # Minimum clip length in seconds
+  max_utterance_length: 10.0 # Maximum clip length in seconds

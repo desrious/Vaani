@@ -1,0 +1,9 @@
+vaani_env/
+__pycache__/
+*.pyc
+*.pyo
+
+outputs/
+checkpoints/
+
+.env

@@ -1,0 +1,48 @@
+# =============================================================================
+# HiFi-GAN V2 Vocoder Configuration
+# =============================================================================
+# V2 is the medium-sized variant: good quality, fits in 8 GB VRAM.
+
+model:
+  # Generator
+  generator:
+    input_channels: 80                  # Mel channels (must match audio_config)
+    upsample_initial_channel: 128       # Initial channels after input conv
+    upsample_rates: [8, 8, 2, 2]       # Total upsample = 8*8*2*2 = 256 = hop_length
+    upsample_kernel_sizes: [16, 16, 4, 4]
+    resblock_type: "1"                  # "1" = ResBlock1 (V2), "2" = ResBlock2 (V1)
+    resblock_kernel_sizes: [3, 7, 11]
+    resblock_dilation_sizes:
+      - [1, 3, 5]
+      - [1, 3, 5]
+      - [1, 3, 5]
+
+  # Discriminators (for training only)
+  mpd:  # Multi-Period Discriminator
+    periods: [2, 3, 5, 7, 11]
+  msd:  # Multi-Scale Discriminator
+    num_scales: 3
+
+training:
+  batch_size: 4               # Small batch for 8 GB VRAM
+  segment_size: 8192          # Audio segment length for training
+  learning_rate_g: 0.0002     # Generator LR
+  learning_rate_d: 0.0002     # Discriminator LR
+  betas: [0.8, 0.99]          # Adam betas
+  epochs: 200
+  grad_clip: null             # No gradient clipping (standard for HiFi-GAN)
+
+  # Mixed precision
+  use_fp16: true
+
+  # Loss weights
+  lambda_mel: 45.0            # Mel reconstruction loss weight
+  lambda_feat: 2.0            # Feature matching loss weight
+
+  # Checkpointing
+  save_every: 50
+  log_every: 10
+
+  # Data loading
+  num_workers: 2
+  pin_memory: true

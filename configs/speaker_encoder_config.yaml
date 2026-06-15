@@ -1,0 +1,34 @@
+# =============================================================================
+# Speaker Encoder (GE2E) Configuration
+# =============================================================================
+
+model:
+  # LSTM layers for processing mel spectrogram frames
+  lstm_hidden_size: 768     # Hidden units per LSTM layer
+  lstm_num_layers: 3        # Number of stacked LSTM layers
+  embedding_dim: 256        # Output speaker embedding dimension
+
+  # Input is mel spectrogram: (batch, n_frames, n_mels=80)
+  input_dim: 80             # Must match mel.n_mels in audio_config
+
+training:
+  # GE2E training uses speakers_per_batch * utterances_per_speaker samples
+  speakers_per_batch: 8     # Number of speakers per batch
+  utterances_per_speaker: 5 # Utterances per speaker per batch
+  # Effective batch = 8 * 5 = 40 utterances
+
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  epochs: 500
+  grad_clip: 3.0            # Gradient clipping norm
+
+  # Utterance processing
+  utterance_duration: 1.6   # Duration in seconds per utterance slice
+  num_frames: 160           # Number of mel frames per utterance (1.6s / 10ms)
+
+  # Checkpointing
+  save_every: 50            # Save checkpoint every N epochs
+  log_every: 10             # Log metrics every N epochs
+
+  # Mixed precision (not needed for this small model)
+  use_fp16: false

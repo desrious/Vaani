@@ -1,0 +1,60 @@
+# =============================================================================
+# Tacotron 2 Lite — Text-to-Speech Configuration
+# =============================================================================
+# Reduced dimensions to fit within 8 GB VRAM during training.
+
+model:
+  # Encoder (text → hidden representation)
+  encoder:
+    embedding_dim: 256        # Character/phoneme embedding size
+    num_convolutions: 3       # Number of conv layers
+    conv_channels: 256        # Channels per conv layer (512 in full Tacotron2)
+    conv_kernel_size: 5
+    lstm_units: 256           # BiLSTM hidden units (512 in full Tacotron2)
+
+  # Decoder (hidden repr + speaker emb → mel spectrogram)
+  decoder:
+    prenet_layers: [128, 128] # Prenet layer sizes
+    lstm_units: 512           # Decoder LSTM hidden (1024 in full Tacotron2)
+    num_lstm_layers: 1        # Number of decoder LSTM layers
+    attention_dim: 64         # Attention hidden dimension
+    attention_filters: 32     # Location-sensitive attention filters
+    attention_kernel_size: 31 # Location-sensitive attention kernel
+    max_decoder_steps: 1000   # Maximum decoder steps (prevents runaway)
+    gate_threshold: 0.5       # Stop token threshold
+    reduction_factor: 2       # Predict r=2 mel frames per decoder step
+
+  # Postnet (refines mel spectrogram)
+  postnet:
+    num_convolutions: 4       # Number of conv layers (5 in full Tacotron2)
+    conv_channels: 256        # Channels (512 in full Tacotron2)
+    conv_kernel_size: 5
+
+  # Speaker conditioning
+  speaker_embedding_dim: 256  # Must match speaker encoder output
+
+  # Output
+  n_mels: 80                  # Must match audio_config mel.n_mels
+
+training:
+  batch_size: 8               # Small batch to fit 8 GB VRAM with FP16
+  learning_rate: 0.001
+  weight_decay: 0.000001
+  epochs: 500
+  grad_clip: 1.0
+
+  # Mixed precision — essential for fitting in 8 GB VRAM
+  use_fp16: true
+
+  # Learning rate schedule
+  lr_scheduler: "step"
+  lr_step_size: 100
+  lr_gamma: 0.5
+
+  # Checkpointing
+  save_every: 50
+  log_every: 10
+
+  # Data loading
+  num_workers: 2
+  pin_memory: true

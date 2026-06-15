@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAANI — AI Voice Cloning Studio</title>
+    <meta name="description" content="Educational AI voice cloning system — generate speech in any voice using generative AI.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- ===== ETHICS CONSENT PAGE ===== -->
+    <div id="ethics-page" class="page active">
+        <div class="ethics-container">
+            <div class="ethics-glow"></div>
+            <div class="ethics-card">
+                <div class="ethics-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M12 8v4M12 16h.01"/>
+                    </svg>
+                </div>
+                <h1>Responsible AI Agreement</h1>
+                <p class="ethics-subtitle">Before using VAANI, please read and accept the following guidelines.</p>
+                
+                <div class="ethics-content">
+                    <div class="ethics-item">
+                        <div class="ethics-item-icon warning">⚠️</div>
+                        <div>
+                            <h3>Risk of Misuse</h3>
+                            <p>Voice cloning technology can be misused for impersonation, fraud, or creating misleading content. 
+                               Deepfake audio can cause real harm to individuals and society.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="ethics-item">
+                        <div class="ethics-item-icon consent">✅</div>
+                        <div>
+                            <h3>Consent Required</h3>
+                            <p>You must only upload voice samples from individuals who have given explicit consent for their voice 
+                               to be cloned. Using someone's voice without permission is unethical and may be illegal.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="ethics-item">
+                        <div class="ethics-item-icon purpose">🎓</div>
+                        <div>
+                            <h3>Educational Purpose</h3>
+                            <p>This system is built for educational and research purposes only. It demonstrates the concepts 
+                               behind generative AI for speech synthesis. Do not use it for any malicious or deceptive purposes.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="ethics-item">
+                        <div class="ethics-item-icon responsibility">🤝</div>
+                        <div>
+                            <h3>Your Responsibility</h3>
+                            <p>By using this tool, you accept full responsibility for how you use the generated audio. 
+                               Any misuse is solely your liability.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ethics-checkbox">
+                    <input type="checkbox" id="agree-checkbox">
+                    <label for="agree-checkbox">I have read and understood the above guidelines. I agree to use this tool responsibly and ethically.</label>
+                </div>
+                
+                <button id="agree-btn" class="btn-primary" disabled>
+                    <span>I Agree — Enter VAANI</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MAIN APPLICATION PAGE ===== -->
+    <div id="app-page" class="page">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                    </div>
+                    <h1>VAANI</h1>
+                    <span class="badge">AI Studio</span>
+                </div>
+                <div class="header-status" id="server-status">
+                    <span class="status-dot"></span>
+                    <span>Checking...</span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="app-container">
+                <!-- Left Panel: Input -->
+                <div class="panel input-panel">
+                    <div class="panel-header">
+                        <h2>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                            Voice Samples
+                        </h2>
+                        <p>Record voice samples to clone (min 2s, max 30s each)</p>
+                    </div>
+                    
+                    <!-- Recorder Section -->
+                    <div class="recorder-section" id="recorder-section">
+                        <div class="recorder-controls">
+                            <button class="mic-btn" id="mic-btn" title="Start Recording">
+                                <svg class="mic-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                    <line x1="12" y1="19" x2="12" y2="23"/>
+                                    <line x1="8" y1="23" x2="16" y2="23"/>
+                                </svg>
+                                <svg class="stop-icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                                    <rect x="6" y="6" width="12" height="12" rx="2"/>
+                                </svg>
+                            </button>
+                            <div class="recorder-info">
+                                <div class="recorder-status" id="recorder-status">
+                                    <span class="recording-indicator" id="recording-indicator"></span>
+                                    <span id="recorder-label">Click to record</span>
+                                </div>
+                                <div class="timer" id="timer">0:00</div>
+                            </div>
+                        </div>
+                        <canvas class="waveform-canvas" id="waveform-canvas" width="400" height="60"></canvas>
+                        <div class="recorder-hint" id="recorder-hint">
+                            <span id="recording-count">0</span>/5 recordings
+                        </div>
+                    </div>
+
+                    <!-- Recordings List -->
+                    <div id="recordings-list" class="recordings-list"></div>
+
+                    <div class="text-input-section">
+                        <h2>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            Text to Speak
+                        </h2>
+                        <textarea id="text-input" placeholder="Enter the text you want to generate in the cloned voice..." maxlength="1000" rows="4"></textarea>
+                        <div class="char-count"><span id="char-count">0</span>/1000</div>
+                    </div>
+
+                    <button id="generate-btn" class="btn-generate" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
+                        <span>Generate Cloned Speech</span>
+                    </button>
+                </div>
+
+                <!-- Right Panel: Output -->
+                <div class="panel output-panel">
+                    <div class="panel-header">
+                        <h2>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                            Generated Audio
+                        </h2>
+                        <p>Your cloned speech will appear here</p>
+                    </div>
+
+                    <!-- Loading state -->
+                    <div id="loading-state" class="output-state" style="display: none;">
+                        <div class="loading-animation">
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                        </div>
+                        <p class="loading-text">Generating cloned speech...</p>
+                        <p class="loading-hint">This may take 10-30 seconds depending on text length</p>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div id="empty-state" class="output-state">
+                        <div class="empty-icon">
+                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.3">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polygon points="10 8 16 12 10 16 10 8"/>
+                            </svg>
+                        </div>
+                        <p>No audio generated yet</p>
+                        <p class="empty-hint">Record voice samples and enter text to get started</p>
+                    </div>
+
+                    <!-- Result state -->
+                    <div id="result-state" class="output-state" style="display: none;">
+                        <div class="audio-player-container">
+                            <audio id="audio-player" controls></audio>
+                        </div>
+                        <div class="result-actions">
+                            <button id="download-btn" class="btn-secondary">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                Download WAV
+                            </button>
+                            <button id="regenerate-btn" class="btn-secondary">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                Regenerate
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Error state -->
+                    <div id="error-state" class="output-state" style="display: none;">
+                        <div class="error-icon">❌</div>
+                        <p class="error-text" id="error-text">An error occurred</p>
+                        <button id="retry-btn" class="btn-secondary">Try Again</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>VAANI — AI Voice Cloning Studio • For educational & research purposes only</p>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
